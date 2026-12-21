@@ -361,7 +361,7 @@ export default function SwapPage() {
           </div>
         ) : null}
 
-        <div className="grid gap-5 lg:grid-cols-[1fr_0.85fr]">
+        <div className="swap-main-grid grid gap-5 lg:grid-cols-[1fr_0.85fr]">
           <Panel className="swap-trade-panel overflow-hidden">
             <PanelHeading
               title="Trade"
