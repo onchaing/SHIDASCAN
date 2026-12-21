@@ -43,6 +43,7 @@ export function useLivePools(
       : [];
     let active = true;
     let stopWatching: Array<() => void> = [];
+    let closeSocket: (() => void) | undefined;
     let client: ReturnType<typeof createPublicClient> | undefined;
 
     if (activeAddresses.length) {
@@ -56,8 +57,14 @@ export function useLivePools(
         });
         void client
           .getBlockNumber()
-          .then(() => {
+          .then(async () => {
             if (!active || !client) return;
+            const rpcClient = await client.transport.value?.getRpcClient();
+            if (!active) {
+              rpcClient?.close();
+              return;
+            }
+            closeSocket = () => rpcClient?.close();
             setConnectedKey(addressesKey);
             stopWatching = activeAddresses.map((address) =>
               client!.watchEvent({
@@ -98,7 +105,7 @@ export function useLivePools(
       active = false;
       window.clearInterval(timer);
       stopWatching.forEach((stop) => stop());
-      if (client) void client.transport.close();
+      closeSocket?.();
     };
   }, [addressesKey, refresh]);
 

@@ -14,6 +14,15 @@ export interface SubgraphToken {
   pool_count: string;
 }
 
+export interface TokenDayData {
+  date: number;
+  price_usd: string;
+}
+
+export interface MarketToken extends SubgraphToken {
+  token_day_data: TokenDayData[];
+}
+
 export interface SubgraphPool {
   id: string;
   token_0: SubgraphToken;
@@ -42,6 +51,7 @@ export interface SubgraphSwap {
   id: string;
   transaction: { id: string };
   timestamp: string;
+  origin: string;
   sender: string;
   recipient: string;
   amount_0: string;
@@ -121,6 +131,50 @@ export async function getTokens(first = 100): Promise<SubgraphToken[]> {
   return data.tokens;
 }
 
+export async function getMarketTokensPage(
+  first = 200,
+  skip = 0,
+): Promise<MarketToken[]> {
+  if (!Number.isInteger(first) || first < 1 || first > 1000) {
+    throw new Error("Market token page size must be between 1 and 1000");
+  }
+  if (!Number.isInteger(skip) || skip < 0) {
+    throw new Error("Market token page offset must be a non-negative integer");
+  }
+  const data = await query<{ tokens: MarketToken[] }>(
+    `{ tokens(first: ${first}, skip: ${skip}, orderBy: id, orderDirection: asc) { id symbol name decimals total_supply volume_usd derived_eth total_value_locked_usd tx_count pool_count token_day_data(first: 7, orderBy: date, orderDirection: desc) { date price_usd } } }`,
+  );
+  return data.tokens;
+}
+
+export async function getAllMarketTokens(): Promise<MarketToken[]> {
+  const pageSize = 200;
+  const tokens: MarketToken[] = [];
+  for (let skip = 0; ; skip += pageSize) {
+    const page = await getMarketTokensPage(pageSize, skip);
+    tokens.push(...page);
+    if (page.length < pageSize) return tokens;
+  }
+}
+
+export async function getLatestSwaps(
+  first = 5,
+  origin?: string,
+): Promise<SubgraphSwap[]> {
+  if (!Number.isInteger(first) || first < 1 || first > 100) {
+    throw new Error("Swap result count must be between 1 and 100");
+  }
+  const safeOrigin = origin?.toLowerCase();
+  if (safeOrigin && !/^0x[0-9a-f]{40}$/.test(safeOrigin)) {
+    throw new Error("Enter a valid wallet address");
+  }
+  const where = safeOrigin ? `, where: { origin: "${safeOrigin}" }` : "";
+  const data = await query<{ swaps: SubgraphSwap[] }>(
+    `{ swaps(first: ${first}, orderBy: timestamp, orderDirection: desc${where}) { id transaction { id } timestamp origin sender recipient amount_0 amount_1 amount_usd sqrt_price_x_96 tick pool { id } token_0 { id symbol decimals } token_1 { id symbol decimals } } }`,
+  );
+  return data.swaps;
+}
+
 export async function getRecentSwaps(
   poolAddress: string,
 ): Promise<SubgraphSwap[]> {
@@ -129,7 +183,7 @@ export async function getRecentSwaps(
     throw new Error("Enter a valid pool address");
   }
   const data = await query<{ swaps: SubgraphSwap[] }>(
-    `query { swaps(first: 30, orderBy: timestamp, orderDirection: desc, where: { pool: "${safeId}" }) { id transaction { id } timestamp sender recipient amount_0 amount_1 amount_usd sqrt_price_x_96 tick pool { id } token_0 { id symbol decimals } token_1 { id symbol decimals } } }`,
+    `query { swaps(first: 30, orderBy: timestamp, orderDirection: desc, where: { pool: "${safeId}" }) { id transaction { id } timestamp origin sender recipient amount_0 amount_1 amount_usd sqrt_price_x_96 tick pool { id } token_0 { id symbol decimals } token_1 { id symbol decimals } } }`,
   );
   return data.swaps;
 }

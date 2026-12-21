@@ -45,6 +45,7 @@ export interface ExplorerToken {
   total_supply?: string | null;
   holders_count?: string | null;
   type?: string | null;
+  icon_url?: string | null;
 }
 
 export interface TokenBalance {

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search } from "lucide-react";
+import { ArrowLeft, Search } from "lucide-react";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import logoMono from "../../design/logo-mono.png";
 
@@ -112,5 +112,14 @@ export function PageIntro({
       </div>
       {action}
     </div>
+  );
+}
+
+export function BackLink() {
+  return (
+    <Link href="/" className="back-home-link">
+      <ArrowLeft size={15} aria-hidden="true" />
+      Back to Home
+    </Link>
   );
 }

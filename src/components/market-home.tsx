@@ -13,10 +13,13 @@ import {
   YAxis,
 } from "recharts";
 import { ArrowLeftRight, BarChart3 } from "lucide-react";
+import { formatUnits } from "viem";
 import { CONTRACTS } from "@/lib/contracts";
+import { getTransactions, type ExplorerTransaction } from "@/lib/explorer-api";
 import { divideDecimals, formatDecimal, priceFromSqrtPriceX96 } from "@/lib/price-math";
 import { getPool, getPools, getShidoUsdPrice, type PoolDayData } from "@/lib/subgraph";
-import logoMono from "../../design/logo-mono.png";
+import { shorten } from "@/lib/utils";
+import logoBlue from "../../design/logo-blue.png";
 
 type PriceRange = "1H" | "24H" | "7D" | "30D" | "1Y";
 
@@ -69,6 +72,9 @@ export default function MarketHome() {
   const [history, setHistory] = useState<ChartPoint[]>([]);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState<string | null>(null);
+  const [transactions, setTransactions] = useState<ExplorerTransaction[]>([]);
+  const [transactionsLoading, setTransactionsLoading] = useState(true);
+  const [transactionsError, setTransactionsError] = useState<string | null>(null);
   const [range, setRange] = useState<PriceRange>("7D");
 
   useEffect(() => {
@@ -134,9 +140,30 @@ export default function MarketHome() {
       }
     }
 
+    async function refreshTransactions() {
+      try {
+        const page = await getTransactions();
+        if (!active) return;
+        setTransactions(page.items.slice(0, 10));
+        setTransactionsError(null);
+      } catch (cause) {
+        if (active) {
+          setTransactionsError(
+            cause instanceof Error ? cause.message : "Latest transactions request failed.",
+          );
+        }
+      } finally {
+        if (active) setTransactionsLoading(false);
+      }
+    }
+
     void refreshLivePrice();
     void loadHistory();
-    const timer = window.setInterval(() => void refreshLivePrice(), 15_000);
+    void refreshTransactions();
+    const timer = window.setInterval(() => {
+      void refreshLivePrice();
+      void refreshTransactions();
+    }, 15_000);
     return () => {
       active = false;
       window.clearInterval(timer);
@@ -250,23 +277,59 @@ export default function MarketHome() {
         )}
       </section>
 
+      <section className="latest-transactions" aria-label="Latest transactions">
+        <div className="latest-transactions-heading">
+          <h2>Latest transactions</h2>
+          <span>Live Blockscout data · latest 10</span>
+        </div>
+        {transactionsLoading && transactions.length === 0 ? (
+          <p className="latest-transactions-state" role="status">Loading transactions…</p>
+        ) : transactionsError && transactions.length === 0 ? (
+          <p className="latest-transactions-state market-error" role="alert">
+            Transactions unavailable: {transactionsError}
+          </p>
+        ) : transactions.length === 0 ? (
+          <p className="latest-transactions-state">No recent transactions are available.</p>
+        ) : (
+          <ol className="latest-transactions-list">
+            {transactions.map((transaction) => {
+              let value = "—";
+              try {
+                value = `${formatDecimal(formatUnits(BigInt(transaction.value), 18), 4)} SHIDO`;
+              } catch {
+                value = "—";
+              }
+              return (
+                <li key={transaction.hash}>
+                  <Link href={`/tx/${transaction.hash}`} className="latest-transaction-row">
+                    <span className="latest-transaction-hash">{shorten(transaction.hash, 8, 5)}</span>
+                    <span className="latest-transaction-method">{transaction.method || "—"}</span>
+                    <span className="latest-transaction-block">
+                      {transaction.block_number ?? transaction.block ?? "—"}
+                    </span>
+                    <span className="latest-transaction-value">{value}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </section>
+
       <nav className="orb-navigation" aria-label="Main navigation">
         <Link href="/swap" className="orb-link orb-link-swap">
           <span className="orb-frame" aria-hidden="true">
-            <span className="orb-dashed-ring" />
             <span className="orb-core">
               <ArrowLeftRight size={35} strokeWidth={2.2} />
             </span>
           </span>
           <span className="orb-label">Swap</span>
-          <span className="orb-description">Trade tokens</span>
         </Link>
         <Link href="/" className="orb-link orb-link-home" aria-current="page">
           <span className="orb-frame" aria-hidden="true">
-            <span className="orb-dashed-ring" />
             <span className="orb-core">
               <Image
-                src={logoMono}
+                src={logoBlue}
                 alt=""
                 width={94}
                 height={94}
@@ -279,13 +342,11 @@ export default function MarketHome() {
         </Link>
         <Link href="/pools" className="orb-link orb-link-analysis">
           <span className="orb-frame" aria-hidden="true">
-            <span className="orb-dashed-ring" />
             <span className="orb-core">
               <BarChart3 size={35} strokeWidth={2.5} />
             </span>
           </span>
           <span className="orb-label">Analysis</span>
-          <span className="orb-description">Pools &amp; market</span>
         </Link>
       </nav>
     </div>

@@ -8,6 +8,7 @@ import { formatDecimal, multiplyDecimals } from "@/lib/price-math";
 import { shorten } from "@/lib/utils";
 import { DataState, Panel, PanelHeading } from "@/components/ui";
 import { PageIntro } from "@/components/site-shell";
+import { TokenLogo } from "@/components/token-logo";
 
 export default function TokensPage() {
   const [tokens, setTokens] = useState<SubgraphToken[]>([]);
@@ -72,7 +73,7 @@ export default function TokensPage() {
                   return <tr key={token.id}>
                     <td>
                       <Link href={`/token/${token.id}`} className="flex items-center gap-3">
-                        <span className="grid h-8 w-8 place-items-center rounded-full bg-accent/10 text-xs font-bold text-accent">{token.symbol.slice(0, 1)}</span>
+                        <TokenLogo address={token.id} symbol={token.symbol} size={32} />
                         <span><span className="block font-semibold text-white">{token.symbol}</span><span className="mt-1 block text-[10px] text-muted">{token.name}</span></span>
                       </Link>
                       <Link href={`/token/${token.id}`} className="sr-only">Token {shorten(token.id)}</Link>

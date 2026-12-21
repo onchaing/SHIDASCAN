@@ -55,6 +55,16 @@ export function compareDecimals(left: string, right: string): number {
   return leftScaled === rightScaled ? 0 : leftScaled < rightScaled ? -1 : 1;
 }
 
+export function percentageChange(current: string, previous: string): string | null {
+  const a = parseDecimal(current);
+  const b = parseDecimal(previous);
+  if (b.digits <= 0n) return null;
+  const scale = Math.max(a.scale, b.scale);
+  const currentScaled = a.digits * 10n ** BigInt(scale - a.scale);
+  const previousScaled = b.digits * 10n ** BigInt(scale - b.scale);
+  return renderDecimal(((currentScaled - previousScaled) * 10_000n) / previousScaled, 2);
+}
+
 export function formatDecimal(
   value: string | null | undefined,
   maximumFractionDigits = 6,
