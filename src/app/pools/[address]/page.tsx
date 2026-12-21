@@ -161,11 +161,11 @@ export default function PoolDetailPage({
                 <div className="h-[300px] p-4">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={chartData}>
-                      <CartesianGrid stroke="#222b33" vertical={false} />
-                      <XAxis dataKey="date" tick={{ fill: "#8c98a4", fontSize: 11 }} axisLine={false} tickLine={false} />
-                      <YAxis tick={{ fill: "#8c98a4", fontSize: 10 }} axisLine={false} tickLine={false} width={66} tickFormatter={(value: number) => formatDecimal(String(value), 5)} />
-                      <Tooltip contentStyle={{ background: "#10151b", border: "1px solid #222b33", borderRadius: 12, color: "#f5f7f8" }} formatter={(value) => [String(value), `${pool.token_1.symbol} / ${pool.token_0.symbol}`]} />
-                      <Line type="monotone" dataKey="price" stroke="#42e8aa" strokeWidth={2} dot={false} isAnimationActive={false} />
+                      <CartesianGrid stroke="#ededed" vertical={false} />
+                      <XAxis dataKey="date" tick={{ fill: "#898989", fontSize: 11 }} axisLine={false} tickLine={false} />
+                      <YAxis tick={{ fill: "#898989", fontSize: 10 }} axisLine={false} tickLine={false} width={66} tickFormatter={(value: number) => formatDecimal(String(value), 5)} />
+                      <Tooltip contentStyle={{ background: "#ffffff", border: "1px solid #e6e6e6", borderRadius: 12, color: "#111111" }} formatter={(value) => [String(value), `${pool.token_1.symbol} / ${pool.token_0.symbol}`]} />
+                      <Line type="monotone" dataKey="price" stroke="#111111" strokeWidth={2} dot={false} isAnimationActive={false} />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>

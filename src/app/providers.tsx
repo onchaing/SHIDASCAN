@@ -38,8 +38,8 @@ export function Providers({ children }: { children: ReactNode }) {
         <RainbowKitProvider
           initialChain={shido}
           theme={darkTheme({
-            accentColor: "#42e8aa",
-            accentColorForeground: "#06120d",
+            accentColor: "#111111",
+            accentColorForeground: "#ffffff",
             borderRadius: "large",
             fontStack: "system",
             overlayBlur: "small",

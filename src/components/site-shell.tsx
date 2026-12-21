@@ -1,27 +1,30 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  ArrowUpRight,
-  Blocks,
-  CircleDot,
-  Search,
-} from "lucide-react";
+import { Search } from "lucide-react";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
-import { Badge } from "@/components/ui";
-
-const navItems = [
-  { label: "Explorer", href: "/" },
-  { label: "Pools", href: "/pools" },
-  { label: "Tokens", href: "/tokens" },
-  { label: "Swap", href: "/swap" },
-];
+import logoMono from "../../design/logo-mono.png";
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const searchInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    function focusSearch(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchInput.current?.focus();
+        searchInput.current?.select();
+      }
+    }
+
+    window.addEventListener("keydown", focusSearch);
+    return () => window.removeEventListener("keydown", focusSearch);
+  }, []);
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -38,84 +41,45 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-line bg-[#080b0f]/90 backdrop-blur-xl">
-        <div className="mx-auto flex min-h-[72px] max-w-[1440px] items-center gap-5 px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex shrink-0 items-center gap-3">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent text-[#06120d]">
-              <Blocks size={19} strokeWidth={2.5} />
-            </span>
-            <span className="hidden text-[15px] font-bold tracking-tight text-white sm:block">
-              SHIDO<span className="text-accent">SCAN</span>
+      <header className="site-header">
+        <div className="site-header-inner">
+          <Link href="/" className="site-brand" aria-label="Shidazone home">
+            <Image src={logoMono} alt="" width={48} height={48} priority className="site-brand-logo" />
+            <span className="site-brand-copy">
+              <span className="site-brand-name">SHIDAZONE</span>
+              <span className="site-brand-subtitle">SHIDO NETWORK</span>
             </span>
           </Link>
 
           <form
             onSubmit={submitSearch}
-            className="relative order-3 w-full md:order-none md:mx-auto md:max-w-[430px]"
+            className="site-search"
           >
-            <Search
-              size={16}
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
-            />
+            <Search size={20} aria-hidden="true" className="site-search-icon" />
             <input
+              ref={searchInput}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search by address, tx hash, block or token"
-              className="h-10 w-full rounded-xl border border-line bg-panel px-10 pr-12 text-xs text-white outline-none transition placeholder:text-muted/70 focus:border-accent/50"
+              placeholder="Search token, TX, wallet address, block..."
               aria-label="Search the Shido network"
             />
-            <button
-              aria-label="Submit search"
-              className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-lg text-muted hover:bg-panel-3 hover:text-white"
-            >
-              <ArrowUpRight size={14} />
-            </button>
+            <kbd className="site-search-shortcut" aria-hidden="true">⌘ K</kbd>
+            <button type="submit" className="site-search-submit">Search</button>
           </form>
 
-          <nav className="hidden shrink-0 items-center gap-1 lg:flex">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="rounded-lg px-3 py-2 text-xs font-medium text-muted transition hover:bg-panel hover:text-white"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-
-          <div className="ml-auto flex shrink-0 items-center gap-2">
-            <Badge tone="green">
-              <CircleDot size={11} />
-              <span className="hidden sm:inline">Shido</span> 9008
-            </Badge>
-            <div className="wallet-button">
+          <div className="site-header-actions">
+            <span className="network-badge">Shido 9008</span>
+            <div className="wallet-button site-wallet-button">
               <ConnectButton
                 showBalance={false}
-                chainStatus="icon"
+                chainStatus="none"
                 accountStatus={{ smallScreen: "avatar", largeScreen: "address" }}
               />
             </div>
           </div>
         </div>
-        <nav className="flex items-center gap-1 overflow-x-auto border-t border-line/60 px-4 py-2 lg:hidden">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="rounded-lg px-3 py-1.5 text-xs font-medium text-muted hover:bg-panel hover:text-white"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
       </header>
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-7 sm:px-6 lg:px-8 lg:py-10">
-        {children}
-      </main>
-      <footer className="border-t border-line px-4 py-6 text-center text-xs text-muted">
-        Shido network explorer · Live data from ShidoScan and the Shido DEX subgraph
-      </footer>
+      <main className="site-main">{children}</main>
     </>
   );
 }

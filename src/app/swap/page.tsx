@@ -274,7 +274,7 @@ export default function SwapPage() {
               action={<Button variant="ghost" size="icon" aria-label="Slippage setting"><Settings2 size={17} /></Button>}
             />
             <div className="space-y-2 p-4 sm:p-5">
-              <div className="rounded-2xl border border-line bg-[#0b1015] p-4">
+              <div className="rounded-2xl border border-line bg-[#fafafa] p-4">
                 <div className="mb-3 flex items-center justify-between">
                   <label htmlFor="amount-in" className="text-xs text-muted">You pay</label>
                   <span className="text-[11px] text-muted">
@@ -301,7 +301,7 @@ export default function SwapPage() {
               <div className="relative z-10 -my-5 flex justify-center">
                 <button onClick={flipTokens} aria-label="Flip tokens" className="grid h-10 w-10 place-items-center rounded-xl border-4 border-panel bg-panel-2 text-muted transition hover:text-accent"><ArrowDown size={16} /></button>
               </div>
-              <div className="rounded-2xl border border-line bg-[#0b1015] p-4">
+              <div className="rounded-2xl border border-line bg-[#fafafa] p-4">
                 <div className="mb-3 flex items-center justify-between">
                   <span className="text-xs text-muted">You receive</span>
                   <span className="text-[11px] text-muted">Balance: {toBalance !== null && tokenOut ? formatDecimal(formatUnits(toBalance, tokenOut.decimals), 6) : "—"}</span>

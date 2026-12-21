@@ -7,10 +7,10 @@ const buttonStyles = cva(
   {
     variants: {
       variant: {
-        primary: "bg-accent text-[#07120d] hover:bg-accent/85",
-        secondary: "border border-line bg-panel-2 text-white hover:bg-panel-3",
-        ghost: "text-muted hover:bg-panel-2 hover:text-white",
-        danger: "bg-red-500/15 text-red-300 hover:bg-red-500/25",
+        primary: "bg-accent text-white hover:bg-accent/85",
+        secondary: "border border-line bg-panel-2 text-foreground hover:bg-panel-3",
+        ghost: "text-muted hover:bg-panel-2 hover:text-foreground",
+        danger: "bg-red-50 text-red-700 hover:bg-red-100",
       },
       size: {
         default: "h-10",
@@ -80,9 +80,9 @@ export function Badge({
 }) {
   const tones = {
     neutral: "border-line bg-panel-2 text-muted",
-    green: "border-accent/20 bg-accent/10 text-accent",
-    red: "border-red-500/20 bg-red-500/10 text-red-300",
-    yellow: "border-amber-400/20 bg-amber-400/10 text-amber-300",
+    green: "border-neutral-200 bg-neutral-100 text-neutral-800",
+    red: "border-red-200 bg-red-50 text-red-700",
+    yellow: "border-amber-200 bg-amber-50 text-amber-800",
   };
   return (
     <span
@@ -117,9 +117,9 @@ export function DataState({
   }
   if (error) {
     return (
-      <div className="m-4 rounded-xl border border-red-500/20 bg-red-500/5 p-4 text-sm text-red-200">
+      <div className="m-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
         <p className="font-medium">Data source unavailable</p>
-        <p className="mt-1 break-words text-xs text-red-200/75">{error}</p>
+        <p className="mt-1 break-words text-xs text-red-700/80">{error}</p>
       </div>
     );
   }
