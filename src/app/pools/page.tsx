@@ -16,6 +16,7 @@ import {
 } from "@/lib/price-math";
 import { DataState, Panel, PanelHeading } from "@/components/ui";
 import { BackLink, PageIntro } from "@/components/site-shell";
+import { SubgraphSourceNotice } from "@/components/subgraph-source-notice";
 import { TokenLogo } from "@/components/token-logo";
 import { useLivePools } from "@/hooks/use-live-pools";
 
@@ -396,6 +397,7 @@ export default function PoolsPage() {
       <MarketTicker rows={marketRows} loading={marketLoading} error={marketError} />
       <BackLink />
       <PageIntro eyebrow="Shido DEX V3" title="Analysis" description="Explore live liquidity pools and market capitalization from Shido DEX data." />
+      <p className="subgraph-source-caption"><SubgraphSourceNotice liveMessage="Live DEX subgraph data" /></p>
       <div className="analysis-view-selector" role="tablist" aria-label="Analysis view">
         <button type="button" role="tab" aria-selected={view === "pool"} className={view === "pool" ? "is-active" : ""} onClick={() => setView("pool")}>POOL</button>
         <button type="button" role="tab" aria-selected={view === "market"} className={view === "market" ? "is-active" : ""} onClick={() => setView("market")}>MARKET</button>

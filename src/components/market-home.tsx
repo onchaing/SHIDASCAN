@@ -19,6 +19,7 @@ import { getTransactions, type ExplorerTransaction } from "@/lib/explorer-api";
 import { divideDecimals, formatDecimal, priceFromSqrtPriceX96 } from "@/lib/price-math";
 import { getPool, getPools, getShidoUsdPrice, type PoolDayData } from "@/lib/subgraph";
 import { shorten } from "@/lib/utils";
+import { SubgraphSourceNotice } from "@/components/subgraph-source-notice";
 import logoBlue from "../../design/logo-blue.png";
 
 type PriceRange = "1H" | "24H" | "7D" | "30D" | "1Y";
@@ -196,7 +197,7 @@ export default function MarketHome() {
         <p className={priceError ? "market-price-note market-error" : "market-price-note"}>
           {priceError
             ? `Live price unavailable: ${priceError}`
-            : "Live USD price from the Shido DEX subgraph"}
+            : <SubgraphSourceNotice liveMessage="Live USD price from the Shido DEX subgraph" />}
         </p>
       </section>
 

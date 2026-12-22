@@ -28,6 +28,7 @@ import {
 import { shorten } from "@/lib/utils";
 import { Badge, DataState, Metric, Panel, PanelHeading } from "@/components/ui";
 import { PageIntro } from "@/components/site-shell";
+import { SubgraphSourceNotice } from "@/components/subgraph-source-notice";
 import { useLivePools } from "@/hooks/use-live-pools";
 
 export default function PoolDetailPage({ address }: { address: string }) {
@@ -119,6 +120,7 @@ export default function PoolDetailPage({ address }: { address: string }) {
         description={address}
         action={<Link href="/pools" className="inline-flex items-center gap-2 text-xs text-muted hover:text-white"><ArrowLeft size={14} /> All pools</Link>}
       />
+      <p className="subgraph-source-caption"><SubgraphSourceNotice liveMessage="Live pool data from the DEX subgraph" /></p>
       {pool ? (
         <div className="mb-5 flex flex-wrap items-center gap-2">
           <Badge tone={liveState.status === "live" ? "green" : "red"}>

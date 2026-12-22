@@ -8,6 +8,7 @@ import { formatDecimal, multiplyDecimals } from "@/lib/price-math";
 import { shorten } from "@/lib/utils";
 import { DataState, Panel, PanelHeading } from "@/components/ui";
 import { PageIntro } from "@/components/site-shell";
+import { SubgraphSourceNotice } from "@/components/subgraph-source-notice";
 import { TokenLogo } from "@/components/token-logo";
 
 export default function TokensPage() {
@@ -49,6 +50,7 @@ export default function TokensPage() {
   return (
     <div>
       <PageIntro eyebrow="Shido DEX" title="Tokens" description="Tokens and derived prices indexed by the live Shido DEX subgraph." />
+      <p className="subgraph-source-caption"><SubgraphSourceNotice liveMessage="Live token data from the DEX subgraph" /></p>
       <Panel className="overflow-hidden">
         <PanelHeading
           title="Token list"

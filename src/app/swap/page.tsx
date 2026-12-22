@@ -38,6 +38,7 @@ import { useSwap, type SwapStatus } from "@/hooks/use-swap";
 import { useTokenBalance } from "@/hooks/use-token-balance";
 import { DataState, Panel, PanelHeading, Button, Badge } from "@/components/ui";
 import { BackLink, PageIntro } from "@/components/site-shell";
+import { SubgraphSourceNotice } from "@/components/subgraph-source-notice";
 import { TokenLogo } from "@/components/token-logo";
 import { shorten } from "@/lib/utils";
 
@@ -341,6 +342,7 @@ export default function SwapPage() {
     <div>
       <BackLink />
       <PageIntro eyebrow="Shido DEX V3" title="Swap tokens" description="Trade directly on Shido Network using on-chain quotes and your connected wallet." />
+      <p className="subgraph-source-caption"><SubgraphSourceNotice liveMessage="Live pool and token data from the DEX subgraph" /></p>
       <div className="mx-auto max-w-[920px]">
         {!CONTRACTS_VERIFIED ? (
           <div className="mb-5 flex items-start gap-3 rounded-xl border border-amber-400/25 bg-amber-400/5 p-4 text-sm text-amber-200">
