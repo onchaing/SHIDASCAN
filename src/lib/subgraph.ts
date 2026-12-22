@@ -70,7 +70,8 @@ interface GraphQLResult<T> {
 }
 
 async function query<T>(queryText: string): Promise<T> {
-  let response: Response;
+  let response: Response | null = null;
+  let directError: unknown = null;
   try {
     response = await fetch(SUBGRAPH_URL, {
       method: "POST",
@@ -78,9 +79,86 @@ async function query<T>(queryText: string): Promise<T> {
       body: JSON.stringify({ query: queryText }),
       cache: "no-store",
     });
+    if (!response.ok) {
+      directError = new Error(`Subgraph returned ${response.status} ${response.statusText}`);
+      response = null;
+    }
   } catch (error) {
+    directError = error;
+  }
+
+  if (!response) {
+    try {
+      const snapshotUrl =
+        typeof window === "undefined"
+          ? null
+          : window.location.pathname.startsWith("/SHIDASCAN")
+            ? "/SHIDASCAN/data/subgraph.json"
+            : "/data/subgraph.json";
+      if (snapshotUrl) {
+        const snapshotResponse = await fetch(snapshotUrl, { cache: "no-store" });
+        if (snapshotResponse.ok) {
+          const snapshot = (await snapshotResponse.json()) as {
+            pools?: SubgraphPool[];
+            tokens?: SubgraphToken[] | MarketToken[];
+            swaps?: SubgraphSwap[];
+            shidoUsdPrice?: string | null;
+            latestBlock?: string | null;
+            error?: string;
+          };
+          if (snapshot.error) throw new Error(snapshot.error);
+
+          if (queryText.includes("_meta")) {
+            return {
+              _meta: snapshot.latestBlock
+                ? { block: { number: Number(snapshot.latestBlock) } }
+                : null,
+            } as T;
+          }
+          if (queryText.includes("bundles")) {
+            return {
+              bundles: snapshot.shidoUsdPrice
+                ? [{ eth_price_usd: snapshot.shidoUsdPrice }]
+                : [],
+            } as T;
+          }
+          if (queryText.includes("swaps")) {
+            const poolMatch = queryText.match(/pool:\s*"([^"]+)"/);
+            const originMatch = queryText.match(/origin:\s*"([^"]+)"/);
+            let swaps = [...(snapshot.swaps ?? [])];
+            if (poolMatch) {
+              swaps = swaps.filter((swap) => swap.pool.id.toLowerCase() === poolMatch[1].toLowerCase());
+            }
+            if (originMatch) {
+              swaps = swaps.filter((swap) => swap.origin.toLowerCase() === originMatch[1].toLowerCase());
+            }
+            const firstMatch = queryText.match(/swaps\(first:\s*(\d+)/);
+            if (firstMatch) swaps = swaps.slice(0, Number(firstMatch[1]));
+            return { swaps } as T;
+          }
+          if (queryText.includes("tokens")) {
+            const marketTokens = (snapshot.tokens ?? []) as MarketToken[];
+            return { tokens: marketTokens } as T;
+          }
+          if (queryText.includes("pool(id:")) {
+            const idMatch = queryText.match(/pool\(id:\s*"([^"]+)"/);
+            const pool = idMatch
+              ? snapshot.pools?.find((item) => item.id.toLowerCase() === idMatch[1].toLowerCase()) ?? null
+              : null;
+            return { pool } as T;
+          }
+          if (queryText.includes("pools")) {
+            return { pools: snapshot.pools ?? [] } as T;
+          }
+        }
+      }
+    } catch (snapshotError) {
+      if (snapshotError instanceof Error) directError = snapshotError;
+    }
     throw new Error(
-      error instanceof Error ? error.message : "Subgraph network request failed",
+      directError instanceof Error
+        ? directError.message
+        : "Subgraph network request failed",
     );
   }
   if (!response.ok) {

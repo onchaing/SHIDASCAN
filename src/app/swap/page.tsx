@@ -386,7 +386,7 @@ export default function SwapPage() {
                     className="min-w-0 flex-1 bg-transparent text-2xl font-semibold text-white outline-none placeholder:text-muted/40 sm:text-3xl"
                   />
                   <span className="swap-token-selector">
-                    {tokenIn ? <TokenLogo address={tokenIn.id} symbol={tokenIn.symbol} size={24} /> : null}
+                    {tokenIn ? <TokenLogo address={tokenIn.id} symbol={tokenIn.symbol} size={24} native={tokenIn.isNative} /> : null}
                     <select value={tokenInKey} onChange={(event) => { setTokenInKey(event.target.value); reset(); }} aria-label="From token" className="max-w-[125px] rounded-xl border border-line bg-panel-2 px-2 py-2 text-sm font-semibold text-white outline-none">
                       {filteredOptions.map((token) => <option key={tokenKey(token)} value={tokenKey(token)}>{token.symbol}</option>)}
                     </select>
@@ -407,7 +407,7 @@ export default function SwapPage() {
                 <div className="flex items-center gap-3">
                   <p className="min-w-0 flex-1 truncate text-2xl font-semibold text-white sm:text-3xl">{quoteState.loading ? "…" : quoteState.quote ? formatDecimal(quoteState.quote.amountOutFormatted, 8) : "0.0"}</p>
                   <span className="swap-token-selector">
-                    {tokenOut ? <TokenLogo address={tokenOut.id} symbol={tokenOut.symbol} size={24} /> : null}
+                    {tokenOut ? <TokenLogo address={tokenOut.id} symbol={tokenOut.symbol} size={24} native={tokenOut.isNative} /> : null}
                     <select value={tokenOutKey} onChange={(event) => { setTokenOutKey(event.target.value); reset(); }} aria-label="To token" className="max-w-[125px] rounded-xl border border-line bg-panel-2 px-2 py-2 text-sm font-semibold text-white outline-none">
                       {filteredOptions.map((token) => <option key={tokenKey(token)} value={tokenKey(token)}>{token.symbol}</option>)}
                     </select>
@@ -430,7 +430,7 @@ export default function SwapPage() {
                 <div className="swap-token-search-results" aria-label="Token search results">
                   {filteredOptions.slice(0, 8).map((token) => (
                     <div className="swap-token-search-row" key={tokenKey(token)}>
-                      <TokenLogo address={token.id} symbol={token.symbol} size={28} />
+                      <TokenLogo address={token.id} symbol={token.symbol} size={28} native={token.isNative} />
                       <span className="min-w-0 flex-1">
                         <strong>{token.symbol}</strong>
                         <small>{token.name}</small>

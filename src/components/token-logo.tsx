@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { getToken } from "@/lib/explorer-api";
+import nativeLogo from "../../design/logo-blue.png";
 
 const iconRequests = new Map<string, Promise<string | null>>();
 
@@ -33,11 +34,13 @@ export function TokenLogo({
   symbol,
   size = 32,
   className = "",
+  native = false,
 }: {
   address: string;
   symbol: string;
   size?: number;
   className?: string;
+  native?: boolean;
 }) {
   const containerRef = useRef<HTMLSpanElement>(null);
   const [visible, setVisible] = useState(false);
@@ -82,7 +85,15 @@ export function TokenLogo({
       style={{ width: size, height: size, backgroundColor: fallbackColor(address) }}
       aria-label={`${symbol} token`}
     >
-      {iconUrl && !failed ? (
+      {native ? (
+        <Image
+          src={nativeLogo}
+          alt=""
+          width={size}
+          height={size}
+          unoptimized
+        />
+      ) : iconUrl && !failed ? (
         <Image
           src={iconUrl}
           alt=""
