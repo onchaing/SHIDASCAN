@@ -72,8 +72,7 @@ interface GraphQLResult<T> {
 async function query<T>(queryText: string): Promise<T> {
   let response: Response;
   try {
-    const endpoint = typeof window === "undefined" ? SUBGRAPH_URL : "/api/subgraph";
-    response = await fetch(endpoint, {
+    response = await fetch(SUBGRAPH_URL, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ query: queryText }),

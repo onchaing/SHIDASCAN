@@ -1,16 +1,85 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FormEvent,
+} from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Search } from "lucide-react";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import logoMono from "../../design/logo-mono.png";
+import AddressPage from "@/components/routes/address-page";
+import BlockPage from "@/components/routes/block-page";
+import PoolDetailPage from "@/components/routes/pool-page";
+import TokenPage from "@/components/routes/token-page";
+import TransactionPage from "@/components/routes/transaction-page";
+
+type StaticDetailRoute =
+  | { type: "address"; value: string }
+  | { type: "block"; value: string }
+  | { type: "pool"; value: string }
+  | { type: "token"; value: string }
+  | { type: "transaction"; value: string };
+
+function getStaticDetailRoute(pathname: string): StaticDetailRoute | null {
+  const match = /^\/(address|block|pools|token|tx)\/([^/]+)\/?$/.exec(pathname);
+  if (!match) return null;
+
+  let value: string;
+  try {
+    value = decodeURIComponent(match[2]);
+  } catch {
+    return null;
+  }
+
+  switch (match[1]) {
+    case "address":
+      return { type: "address", value };
+    case "block":
+      return { type: "block", value };
+    case "pools":
+      return { type: "pool", value };
+    case "token":
+      return { type: "token", value };
+    case "tx":
+      return { type: "transaction", value };
+    default:
+      return null;
+  }
+}
+
+function StaticDetailRoute({ route }: { route: StaticDetailRoute }) {
+  switch (route.type) {
+    case "address":
+      return <AddressPage address={route.value} />;
+    case "block":
+      return <BlockPage number={route.value} />;
+    case "pool":
+      return <PoolDetailPage address={route.value} />;
+    case "token":
+      return <TokenPage address={route.value} />;
+    case "transaction":
+      return <TransactionPage hash={route.value} />;
+  }
+}
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const staticPathname = useSyncExternalStore(
+    (notify) => {
+      window.addEventListener("popstate", notify);
+      return () => window.removeEventListener("popstate", notify);
+    },
+    () => window.location.pathname,
+    () => "/",
+  );
+  const staticDetailRoute = getStaticDetailRoute(staticPathname);
   const searchInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -31,16 +100,44 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     const value = query.trim();
     if (!value) return;
     if (/^0x[0-9a-fA-F]{64}$/.test(value)) {
-      router.push(`/tx/${value}`);
+      navigateToStaticDetail(`/tx/${value}/`);
     } else if (/^\d+$/.test(value)) {
-      router.push(`/block/${value}`);
+      navigateToStaticDetail(`/block/${value}/`);
     } else {
       router.push(`/search?q=${encodeURIComponent(value)}`);
     }
   }
 
+  function navigateStaticDetail(event: React.MouseEvent<HTMLElement>) {
+    if (!(event.target instanceof Element)) return;
+    const anchor = event.target.closest("a");
+    if (!(anchor instanceof HTMLAnchorElement) || anchor.origin !== window.location.origin) return;
+    const isDynamicDetail = /^\/(?:tx|address|block|token|pools)\/[^/]+\/?$/.test(anchor.pathname);
+    const isHomeFromDynamicDetail = staticDetailRoute !== null && anchor.pathname === "/";
+    if (!isDynamicDetail && !isHomeFromDynamicDetail) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (isDynamicDetail) {
+      navigateToStaticDetail(anchor.href);
+    } else {
+      router.push("/");
+      navigateToStaticDetail("/");
+    }
+  }
+
+  function navigateToStaticDetail(path: string) {
+    window.history.pushState(null, "", path);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  }
+
+  function renderPage() {
+    return staticDetailRoute
+      ? <StaticDetailRoute route={staticDetailRoute} />
+      : children;
+  }
+
   return (
-    <>
+    <div className="app-shell" onClickCapture={navigateStaticDetail}>
       <header className="site-header">
         <div className="site-header-inner">
           <Link href="/" className="site-brand" aria-label="Shidazone home">
@@ -79,8 +176,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </header>
-      <main className="site-main">{children}</main>
-    </>
+      <main className="site-main">{renderPage()}</main>
+    </div>
   );
 }
 

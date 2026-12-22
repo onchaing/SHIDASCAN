@@ -12,11 +12,24 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Open `http://localhost:3000`. To create the production build:
+Open `http://localhost:3000`. To create the production build for Cloudflare Pages:
 
 ```powershell
 npm run build
 ```
+
+The static site is written to `out/`. Set the Cloudflare Pages build command to
+`npm run build` and the build output directory to `out`. Cloudflare Pages serves
+the exported `index.html` fallback for paths not emitted at build time; client
+detail routes read parameters from the current URL and fetch live data in the
+browser. Next.js emits one reserved `__cloudflare_spa__` parameter per dynamic
+route to validate and export those route entry points; real IDs are resolved
+client-side through the Pages fallback.
+
+The subgraph currently returns duplicate `Access-Control-Allow-Origin` headers
+to browser requests. Browsers reject that response, so pool and market views
+show their existing source-error state until the upstream CORS response is
+corrected. The static deployment intentionally has no server proxy.
 
 To repeat mainnet contract discovery and verification:
 
