@@ -6,20 +6,22 @@ import {
   subscribeToSubgraphSourceStatus,
 } from "@/lib/subgraph";
 
-export function SubgraphSourceNotice() {
+export function SubgraphSourceNotice({ liveMessage }: { liveMessage: string }) {
   const status = useSyncExternalStore(
     subscribeToSubgraphSourceStatus,
     getSubgraphSourceStatus,
     getSubgraphSourceStatus,
   );
 
-  if (status.mode === "idle" || status.mode === "live") return null;
+  if (status.mode === "idle" || status.mode === "live") {
+    return <span className="subgraph-source-notice">{liveMessage}</span>;
+  }
 
   if (status.mode === "error") {
     return (
-      <aside className="subgraph-source-notice is-error" role="status">
-        DEX data source unavailable: {status.message}
-      </aside>
+      <span className="subgraph-source-notice is-error" role="status">
+        Subgraph request failed: {status.message}
+      </span>
     );
   }
 
@@ -28,14 +30,13 @@ export function SubgraphSourceNotice() {
     : "timestamp unavailable";
 
   return (
-    <aside
+    <span
       className="subgraph-source-notice"
-      role="status"
-      title={`Live subgraph request failed: ${status.directError}`}
+      title={`Live subgraph request failed: ${status.directError}. Snapshot limits: 100 pools, 1,000 network swaps, 30 days of pool history, and 7 days of token history.`}
     >
-      DEX snapshot from {exportedAt}
+      DEX snapshot · {exportedAt}
       {status.latestBlock ? ` · indexed at block ${status.latestBlock}` : ""}
-      {" · "}up to 100 pools and 1,000 recent swaps; refreshed on site build.
-    </aside>
+      {" · "}top 100 pools / latest 1,000 swaps · refreshed on site build
+    </span>
   );
 }
