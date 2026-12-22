@@ -26,10 +26,16 @@ browser. Next.js emits one reserved `__cloudflare_spa__` parameter per dynamic
 route to validate and export those route entry points; real IDs are resolved
 client-side through the Pages fallback.
 
-The subgraph currently returns duplicate `Access-Control-Allow-Origin` headers
-to browser requests. Browsers reject that response, so pool and market views
-show their existing source-error state until the upstream CORS response is
-corrected. The static deployment intentionally has no server proxy.
+The app requests the subgraph directly in the browser first. If the browser
+rejects the upstream CORS headers, `npm run build` automatically runs the
+`prebuild` exporter and packages a real-data snapshot in `public/data/` for the
+static site. The app labels snapshot data with its export time and indexed
+block; the snapshot is refreshed on each site build, not continuously. It
+contains all token pages returned by the exporter, the top 100 pools, the
+latest 1,000 network swaps, 30 days of pool history, and 7 days of token history.
+If export fails, the build still completes and the site surfaces the exact
+source error instead of serving fabricated data. No third-party data proxy is
+used. The generated snapshot is ignored by Git and should not be committed.
 
 To repeat mainnet contract discovery and verification:
 

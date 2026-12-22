@@ -1587,3 +1587,50 @@ select {
     transition-duration: 0.01ms !important;
   }
 }
+
+.site-main > .subgraph-source-notice {
+  width: calc(100% - 32px);
+  max-width: 1440px;
+  margin: 8px auto 0;
+  padding: 7px 12px;
+  border: 1px solid #f0dfb8;
+  border-radius: 9px;
+  background: #fffaf0;
+  color: #80621e;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.site-main > .subgraph-source-notice.is-error {
+  border-color: #efc9c7;
+  background: #fff6f5;
+  color: #963b35;
+  overflow-wrap: anywhere;
+}
+
+.site-main:has(> .subgraph-source-notice) > .market-home {
+  min-height: calc(100svh - 112px);
+}
+
+@media (max-width: 900px) {
+  .site-main > .subgraph-source-notice {
+    width: calc(100% - 40px);
+  }
+
+  .site-main:has(> .subgraph-source-notice) > .market-home {
+    min-height: calc(100svh - 154px);
+  }
+}
+
+@media (max-width: 540px) {
+  .site-main > .subgraph-source-notice {
+    width: calc(100% - 24px);
+    margin-top: 6px;
+    padding: 6px 9px;
+    font-size: 9px;
+  }
+
+  .site-main:has(> .subgraph-source-notice) > .market-home {
+    min-height: calc(100svh - 145px);
+  }
+}

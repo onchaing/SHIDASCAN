@@ -16,6 +16,7 @@ import logoMono from "../../design/logo-mono.png";
 import AddressPage from "@/components/routes/address-page";
 import BlockPage from "@/components/routes/block-page";
 import PoolDetailPage from "@/components/routes/pool-page";
+import { SubgraphSourceNotice } from "@/components/subgraph-source-notice";
 import TokenPage from "@/components/routes/token-page";
 import TransactionPage from "@/components/routes/transaction-page";
 
@@ -176,7 +177,10 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </header>
-      <main className="site-main">{renderPage()}</main>
+      <main className="site-main">
+        <SubgraphSourceNotice />
+        {renderPage()}
+      </main>
     </div>
   );
 }
