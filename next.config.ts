@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  basePath: process.env.GITHUB_ACTIONS === "true" ? "/SHIDASCAN" : "",
   output: "export",
   trailingSlash: true,
   images: {
