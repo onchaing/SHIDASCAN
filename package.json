@@ -20,7 +20,8 @@
     "recharts": "^3.11.3",
     "tailwind-merge": "^3.7.3",
     "viem": "^2.58.14",
-    "wagmi": "^2.19.5"
+    "wagmi": "^2.19.5",
+    "zod": "3.25.76"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
